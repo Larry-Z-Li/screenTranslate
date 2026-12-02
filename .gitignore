@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# API keys never belong in this repo. The installer stores the key in the
+# macOS Keychain; these patterns stop a stray key file from being committed.
+.env
+.env.*
+*.key
+*key*.txt
+deepl*
