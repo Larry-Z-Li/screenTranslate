@@ -32,7 +32,7 @@ Polytonic (ancient or church) Greek is not supported.
 ## Requirements
 
 - macOS
-- [Homebrew](https://brew.sh) (step 1 below covers installing it)
+- [Homebrew](https://brew.sh). The installer installs it if it's missing.
 - A DeepL API key. The **free** plan comes with a monthly character allowance. DeepL's docs say 500,000 characters, but accounts can show more: run `--check` after installing to see yours. At 500,000, that's roughly a thousand paragraph-sized translations.
 
 ## Install on a Mac
@@ -42,27 +42,25 @@ About ten minutes per Mac. These steps assume a Mac that has never had any of th
 ### Before you start
 
 - **The DeepL key** you'll use on this Mac. See [The DeepL key on other people's Macs](#the-deepl-key-on-other-peoples-macs).
-- **The Mac's owner nearby.** Installing Homebrew needs their login password, and only they should type it.
+- **The Mac's owner nearby**, if the Mac doesn't have Homebrew yet. Installing it needs their login password, and only they should type it.
 
-### 1. Install Homebrew, if it isn't there
+### 1. Run the installer
 
-Open **Terminal** and run `brew --version`. If it prints a version number, skip to step 2.
-
-If it says `command not found`, install Homebrew from [brew.sh](https://brew.sh). The owner types their password when asked. When it finishes, Homebrew prints **Next steps** with two or three commands that add `brew` to the Terminal's path. **Run those commands.** On Apple Silicon Macs, skipping them leaves `brew` unfound and the installer stops.
-
-### 2. Run the installer
+Open **Terminal** (press **⌘Space**, type *Terminal*, press Return) and paste this one line:
 
 ```bash
-git clone https://github.com/Larry-Z-Li/screenTranslate.git
-cd screenTranslate
-./install.sh
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Larry-Z-Li/screenTranslate/main/install.sh)"
 ```
 
-### 3. Paste the DeepL key when asked
+If the Mac doesn't have Homebrew, the installer offers to install it. Say yes. Homebrew asks you to press Return, then asks for the Mac's login password, which the owner should type. Nothing appears while they type it. This part can take several minutes, because Homebrew may also install Apple's developer tools.
+
+Already have the repository cloned? `./install.sh` from inside it does the same thing.
+
+### 2. Paste the DeepL key when asked
 
 macOS asks for the key **twice to confirm it. Paste the same key both times.** Nothing appears on screen while you paste; that's normal. If it says `passwords don't match`, the two pastes differed, and it simply asks again.
 
-### 4. Check the two `[ok]` lines
+### 3. Check the two `[ok]` lines
 
 The installer finishes by testing itself. Under **Verifying** you should see:
 
@@ -71,15 +69,15 @@ The installer finishes by testing itself. Under **Verifying** you should see:
 [ok]   DeepL key works (free): 0 of 1,000,000 characters used this month
 ```
 
-If a line says `[FAIL]`, it explains why. Fix that and run `./install.sh` again; it only redoes what's missing.
+If a line says `[FAIL]`, it explains why. Fix that and paste the installer line again; it only redoes what's missing.
 
-### 5. Allow scripts in Shortcuts
+### 4. Allow scripts in Shortcuts
 
 Open the **Shortcuts** app, then **Shortcuts → Settings → Advanced**, and turn on **Allow Running Scripts**.
 
-### 6. Build the shortcut
+### 5. Build the shortcut
 
-If the installer opened a *Greek Translate* shortcut for you, click **Add Shortcut** and skip to step 7. Otherwise:
+If the installer opened a *Greek Translate* shortcut for you, click **Add Shortcut** and skip to step 6. Otherwise:
 
 1. Press **⌘N** for a new shortcut. Click its title at the top and name it **Greek Translate**.
 2. Search the actions list on the right for **Run Shell Script** and double-click it.
@@ -91,29 +89,31 @@ If the installer opened a *Greek Translate* shortcut for you, click **Add Shortc
    Leave **Input**, **Pass Input**, and **Run as Administrator** as they are.
 5. Search for **Show Content** and double-click it so it lands below Run Shell Script. Older versions of macOS call it **Show Result**.
 
-### 7. Add the hotkey
+### 6. Add the hotkey
 
-Click the **ⓘ** button at the top of the right sidebar, choose **Add Keyboard Shortcut**, and press **⌃⌥T** (Control-Option-T).
+Click the **ⓘ** button at the top of the right sidebar, choose **Add Keyboard Shortcut**, and press **⌃⌥A** (Control-Option-A).
 
 Avoid plain **⌘T**. Browsers, Finder, and Terminal use it for a new tab, and TextEdit uses it for the Fonts panel. When two shortcuts collide, one of them stops working.
 
-### 8. Grant Screen Recording
+### 7. Grant Screen Recording
 
 Press the hotkey once. macOS asks for permission to record the screen. Open **System Settings → Privacy & Security → Screen & System Audio Recording** and turn on the entry it added. If macOS asks to quit and reopen an app, let it.
 
 Until this is done, every capture comes back empty and the tool says **No text recognized**.
 
-### 9. Test it
+### 8. Test it
 
-Open anything with Greek text, press **⌃⌥T**, and drag a box around the text. The English pops up and is copied to the clipboard.
+Open anything with Greek text, press **⌃⌥A**, and drag a box around the text. The English pops up and is copied to the clipboard.
 
 ### What the installer does
 
-1. Installs Tesseract through Homebrew.
-2. Downloads the Greek model from the official `tessdata_best` repository, pinned to release `4.1.0`, and refuses it if the SHA-256 checksum doesn't match.
-3. Copies the translator to `~/GreekTranslate/`.
-4. Stores the DeepL key in the macOS Keychain. The key never goes in a file.
-5. Tests that Tesseract can read Greek and that DeepL accepts the key.
+1. Installs Homebrew if it's missing, and adds it to the Terminal's path for future windows. If Homebrew is installed but its path setup was skipped, it fixes that too.
+2. When run from the web, downloads the translator from this repository.
+3. Installs Tesseract through Homebrew.
+4. Downloads the Greek model from the official `tessdata_best` repository, pinned to release `4.1.0`, and refuses it if the SHA-256 checksum doesn't match.
+5. Copies the translator and the uninstaller to `~/GreekTranslate/`.
+6. Stores the DeepL key in the macOS Keychain. The key never goes in a file.
+7. Tests that Tesseract can read Greek and that DeepL accepts the key.
 
 It's safe to run again. Each step checks before it acts, so a second run repairs anything missing or corrupted and leaves the rest alone.
 
@@ -143,7 +143,7 @@ Each Mac needs a DeepL key, and there are two ways to handle it:
 - **Each person uses their own free key.** Everyone gets their own monthly allowance, and nobody is billed for anyone else. Each person needs a DeepL account.
 - **You enter your key on every Mac.** No accounts for anyone else, but every Mac shares your one monthly allowance, usage is billed to you, and anyone using that Mac can read the key out of its Keychain.
 
-If you share a key, a DeepL Free account can have two active keys at once. Keep one for your own Mac and put the other on everyone else's. If the shared key leaks or gets overused, deactivate it in your DeepL account. Your own key keeps working. Then create a new shared key and run `./install.sh` on each Mac, answering **y** when it asks to replace the saved key. On the Free plan, running out of characters stops translations until the monthly reset; it never produces a bill.
+If you share a key, a DeepL Free account can have two active keys at once. Keep one for your own Mac and put the other on everyone else's. If the shared key leaks or gets overused, deactivate it in your DeepL account. Your own key keeps working. Then create a new shared key and rerun the installer on each Mac, answering **y** when it asks to replace the saved key. On the Free plan, running out of characters stops translations until the monthly reset; it never produces a bill.
 
 ## Troubleshooting
 
@@ -152,19 +152,18 @@ Run `python3 ~/GreekTranslate/greek_translate.py --check` first. It names what's
 | Symptom | Cause |
 |---|---|
 | "No text recognized" on every try | Screen Recording permission isn't granted, so the capture shows only the wallpaper. |
-| "tesseract not found" | Run `./install.sh` again. |
-| "DeepL rejected the key (403)" | The key is wrong or deactivated. Run `./install.sh` again and replace it. |
+| "tesseract not found" | Run the installer again. |
+| "DeepL rejected the key (403)" | The key is wrong or deactivated. Run the installer again and replace it. |
 | "DeepL quota exhausted" | The monthly character allowance is used up. It resets each billing period. |
 | The hotkey does nothing | **Allow Running Scripts** is off in Shortcuts settings. |
 | The hotkey runs but nothing appears | The Run Shell Script **Shell** menu is set to `python3`. Set it to **zsh**. |
-| The hotkey opens a new tab or the Fonts panel | The hotkey collides with an app's own shortcut. Use **⌃⌥T**. |
+| The hotkey opens a new tab or the Fonts panel | The hotkey collides with an app's own shortcut. Use **⌃⌥A**. |
 | `passwords don't match` while installing | The two key pastes differed. Paste the same key at both prompts. |
-| `brew: command not found` right after installing Homebrew | Run the **Next steps** commands Homebrew printed at the end of its install. |
 
 ## Uninstall
 
 ```bash
-./uninstall.sh
+~/GreekTranslate/uninstall.sh
 ```
 
 This removes `~/GreekTranslate`, then asks before deleting the key, the Greek model, or Tesseract, since other software may use Tesseract. Delete the *Greek Translate* shortcut in the Shortcuts app to remove the hotkey.
