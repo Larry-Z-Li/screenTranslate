@@ -121,6 +121,29 @@ def deepl_host(key: str) -> str:
     return "api-free.deepl.com" if key.endswith(":fx") else "api.deepl.com"
 
 
+def deepl_error_message(e: urllib.error.HTTPError) -> str:
+    """DeepL explains most rejections in a JSON body; surface that text."""
+    try:
+        return json.loads(e.read().decode("utf-8", "replace")).get("message", "").strip()
+    except Exception:
+        return ""
+
+
+def describe_key(key: str) -> str:
+    """Diagnose a rejected key without ever printing it."""
+    notes = [f"is {len(key)} characters"]
+    if key.endswith(":fx"):
+        notes.append("ends in :fx, so it was sent to the Free server")
+    elif key.endswith(":adm"):
+        notes.append("ends in :adm, which marks an Admin key; those cannot translate")
+    else:
+        notes.append("has no :fx ending, so it was sent to the Pro server; "
+                     "a Free key copied without its :fx ending fails this way")
+    if any(c.isspace() for c in key):
+        notes.append("contains spaces or line breaks, so the paste picked up extra text")
+    return "The saved key " + "; ".join(notes) + "."
+
+
 def translate(text: str, key: str, source: str, target: str) -> str:
     host = deepl_host(key)
     payload = {"text": [text], "target_lang": target}
@@ -137,9 +160,11 @@ def translate(text: str, key: str, source: str, target: str) -> str:
         with urllib.request.urlopen(req, timeout=20) as resp:
             body = json.load(resp)
     except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", "replace")[:300]
+        msg = deepl_error_message(e)
+        detail = msg or f"HTTP {e.code}"
         if e.code == 403:
-            die("DeepL rejected the key (403). Check that it's correct and active.")
+            die(f"DeepL rejected the key (403){': ' + msg if msg else ''}.\n"
+                f"{describe_key(key)}\nRun ./install.sh again to replace it.")
         if e.code == 456:
             die("DeepL quota exhausted for this billing period.")
         die(f"DeepL error {e.code}: {detail}")
@@ -184,7 +209,9 @@ def check() -> None:
         tier = "free" if key.endswith(":fx") else "pro"
         print(f"  [ok]   DeepL key works ({tier}): {used:,} of {limit:,} characters used this month")
     except urllib.error.HTTPError as e:
-        print(f"  [FAIL] DeepL rejected the key (HTTP {e.code})")
+        msg = deepl_error_message(e)
+        print(f"  [FAIL] DeepL rejected the key (HTTP {e.code}){': ' + msg if msg else ''}")
+        print(f"         {describe_key(key)}")
         ok = False
     except urllib.error.URLError as e:
         print(f"  [FAIL] Could not reach DeepL: {e.reason}")

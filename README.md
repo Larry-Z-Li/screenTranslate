@@ -33,7 +33,7 @@ Polytonic (ancient or church) Greek is not supported.
 
 - macOS
 - [Homebrew](https://brew.sh)
-- A DeepL API key. The **free** plan covers 500,000 characters a month, which is roughly a thousand paragraph-sized translations.
+- A DeepL API key. The **free** plan comes with a monthly character allowance. DeepL's docs say 500,000 characters, but accounts can show more: run `--check` after installing to see yours. At 500,000, that's roughly a thousand paragraph-sized translations.
 
 ## Install
 
@@ -86,7 +86,7 @@ python3 ~/GreekTranslate/greek_translate.py --check         # test the install
 
 Each Mac needs a DeepL key, and there are two ways to handle it:
 
-- **Each person uses their own free key.** Everyone gets their own 500,000 characters, and nobody is billed for anyone else. Each person needs a DeepL account.
+- **Each person uses their own free key.** Everyone gets their own monthly allowance, and nobody is billed for anyone else. Each person needs a DeepL account.
 - **You enter your key on every Mac.** No accounts for anyone else, but every Mac shares your one monthly allowance, usage is billed to you, and anyone using that Mac can read the key out of its Keychain.
 
 If you share a key, a DeepL Free account can have two active keys at once. Keep one for your own Mac and put the other on everyone else's. If the shared key leaks or gets overused, deactivate it in your DeepL account. Your own key keeps working. Then create a new shared key and run `./install.sh` on each Mac, answering **y** when it asks to replace the saved key. On the Free plan, running out of characters stops translations until the monthly reset; it never produces a bill.

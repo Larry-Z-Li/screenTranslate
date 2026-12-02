@@ -90,7 +90,8 @@ fi
 
 if [ "$replace_key" = "1" ]; then
     echo "  Get a free key at https://www.deepl.com/pro-api (free keys end in :fx)."
-    echo "  Paste it below. It is asked twice, and nothing shows while you paste."
+    echo "  macOS asks for the key twice to confirm it. Paste the SAME key at both"
+    echo "  prompts. Nothing appears on screen while you paste; that is normal."
     # -w at the end makes `security` prompt with hidden input, so the key
     # never appears on screen, in shell history, or in this script.
     # -U updates an existing item instead of failing.
