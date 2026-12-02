@@ -32,10 +32,25 @@ Polytonic (ancient or church) Greek is not supported.
 ## Requirements
 
 - macOS
-- [Homebrew](https://brew.sh)
+- [Homebrew](https://brew.sh) (step 1 below covers installing it)
 - A DeepL API key. The **free** plan comes with a monthly character allowance. DeepL's docs say 500,000 characters, but accounts can show more: run `--check` after installing to see yours. At 500,000, that's roughly a thousand paragraph-sized translations.
 
-## Install
+## Install on a Mac
+
+About ten minutes per Mac. These steps assume a Mac that has never had any of this installed.
+
+### Before you start
+
+- **The DeepL key** you'll use on this Mac. See [The DeepL key on other people's Macs](#the-deepl-key-on-other-peoples-macs).
+- **The Mac's owner nearby.** Installing Homebrew needs their login password, and only they should type it.
+
+### 1. Install Homebrew, if it isn't there
+
+Open **Terminal** and run `brew --version`. If it prints a version number, skip to step 2.
+
+If it says `command not found`, install Homebrew from [brew.sh](https://brew.sh). The owner types their password when asked. When it finishes, Homebrew prints **Next steps** with two or three commands that add `brew` to the Terminal's path. **Run those commands.** On Apple Silicon Macs, skipping them leaves `brew` unfound and the installer stops.
+
+### 2. Run the installer
 
 ```bash
 git clone https://github.com/Larry-Z-Li/screenTranslate.git
@@ -43,25 +58,64 @@ cd screenTranslate
 ./install.sh
 ```
 
-The installer:
+### 3. Paste the DeepL key when asked
+
+macOS asks for the key **twice to confirm it. Paste the same key both times.** Nothing appears on screen while you paste; that's normal. If it says `passwords don't match`, the two pastes differed, and it simply asks again.
+
+### 4. Check the two `[ok]` lines
+
+The installer finishes by testing itself. Under **Verifying** you should see:
+
+```
+[ok]   Tesseract with Greek model
+[ok]   DeepL key works (free): 0 of 1,000,000 characters used this month
+```
+
+If a line says `[FAIL]`, it explains why. Fix that and run `./install.sh` again; it only redoes what's missing.
+
+### 5. Allow scripts in Shortcuts
+
+Open the **Shortcuts** app, then **Shortcuts → Settings → Advanced**, and turn on **Allow Running Scripts**.
+
+### 6. Build the shortcut
+
+If the installer opened a *Greek Translate* shortcut for you, click **Add Shortcut** and skip to step 7. Otherwise:
+
+1. Press **⌘N** for a new shortcut. Click its title at the top and name it **Greek Translate**.
+2. Search the actions list on the right for **Run Shell Script** and double-click it.
+3. Set its **Shell** menu to **zsh**. *Not* `python3`: with python3 selected, Shortcuts treats the box as Python code and the shortcut silently does nothing.
+4. Replace the text in the box with:
+   ```
+   /usr/bin/python3 "$HOME/GreekTranslate/greek_translate.py"
+   ```
+   Leave **Input**, **Pass Input**, and **Run as Administrator** as they are.
+5. Search for **Show Content** and double-click it so it lands below Run Shell Script. Older versions of macOS call it **Show Result**.
+
+### 7. Add the hotkey
+
+Click the **ⓘ** button at the top of the right sidebar, choose **Add Keyboard Shortcut**, and press **⌃⌥T** (Control-Option-T).
+
+Avoid plain **⌘T**. Browsers, Finder, and Terminal use it for a new tab, and TextEdit uses it for the Fonts panel. When two shortcuts collide, one of them stops working.
+
+### 8. Grant Screen Recording
+
+Press the hotkey once. macOS asks for permission to record the screen. Open **System Settings → Privacy & Security → Screen & System Audio Recording** and turn on the entry it added. If macOS asks to quit and reopen an app, let it.
+
+Until this is done, every capture comes back empty and the tool says **No text recognized**.
+
+### 9. Test it
+
+Open anything with Greek text, press **⌃⌥T**, and drag a box around the text. The English pops up and is copied to the clipboard.
+
+### What the installer does
 
 1. Installs Tesseract through Homebrew.
 2. Downloads the Greek model from the official `tessdata_best` repository, pinned to release `4.1.0`, and refuses it if the SHA-256 checksum doesn't match.
 3. Copies the translator to `~/GreekTranslate/`.
-4. Asks for your DeepL key and stores it in the macOS Keychain. The key never goes in a file.
-5. Runs a self-check that confirms Tesseract can read Greek and that DeepL accepts the key.
+4. Stores the DeepL key in the macOS Keychain. The key never goes in a file.
+5. Tests that Tesseract can read Greek and that DeepL accepts the key.
 
 It's safe to run again. Each step checks before it acts, so a second run repairs anything missing or corrupted and leaves the rest alone.
-
-### Then three one-time steps
-
-1. **Shortcuts → Settings → Advanced:** turn on **Allow Running Scripts**.
-2. **Create the hotkey.** If the repository includes `GreekTranslate.shortcut`, the installer opens it for you; click **Add Shortcut**. Otherwise, make a new shortcut named *Greek Translate* with two actions:
-   - **Run Shell Script:** `/usr/bin/python3 "$HOME/GreekTranslate/greek_translate.py"`
-   - **Show Result**
-
-   Then open its **ⓘ** panel, choose **Add Keyboard Shortcut**, and press a combination such as **⌃⌥G**.
-3. **Press the hotkey once.** macOS asks for Screen Recording permission. Grant it in **System Settings → Privacy & Security**, then press the hotkey again.
 
 ## Use
 
@@ -82,7 +136,7 @@ python3 ~/GreekTranslate/greek_translate.py --check         # test the install
 - Only the recognized text is sent to DeepL. No image ever leaves your computer.
 - The API key lives in the login Keychain, not in any file.
 
-## Installing on someone else's Mac
+## The DeepL key on other people's Macs
 
 Each Mac needs a DeepL key, and there are two ways to handle it:
 
@@ -102,6 +156,10 @@ Run `python3 ~/GreekTranslate/greek_translate.py --check` first. It names what's
 | "DeepL rejected the key (403)" | The key is wrong or deactivated. Run `./install.sh` again and replace it. |
 | "DeepL quota exhausted" | The monthly character allowance is used up. It resets each billing period. |
 | The hotkey does nothing | **Allow Running Scripts** is off in Shortcuts settings. |
+| The hotkey runs but nothing appears | The Run Shell Script **Shell** menu is set to `python3`. Set it to **zsh**. |
+| The hotkey opens a new tab or the Fonts panel | The hotkey collides with an app's own shortcut. Use **⌃⌥T**. |
+| `passwords don't match` while installing | The two key pastes differed. Paste the same key at both prompts. |
+| `brew: command not found` right after installing Homebrew | Run the **Next steps** commands Homebrew printed at the end of its install. |
 
 ## Uninstall
 

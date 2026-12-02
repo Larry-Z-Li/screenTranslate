@@ -121,12 +121,14 @@ echo
 echo "  1. Shortcuts > Settings > Advanced: turn on \"Allow Running Scripts\"."
 if [ "$SHORTCUT_IMPORTED" = "1" ]; then
     echo "  2. Open the \"Greek Translate\" shortcut, click the (i) panel,"
-    echo "     choose \"Add Keyboard Shortcut\", and press a combo such as Ctrl-Option-G."
+    echo "     choose \"Add Keyboard Shortcut\", and press Ctrl-Option-T."
 else
     echo "  2. Make a shortcut named \"Greek Translate\" with two actions:"
-    echo "       Run Shell Script:  /usr/bin/python3 \"\$HOME/GreekTranslate/greek_translate.py\""
-    echo "       Show Result"
-    echo "     Then in its (i) panel choose \"Add Keyboard Shortcut\"."
+    echo "       Run Shell Script, with Shell set to zsh (NOT python3), containing:"
+    echo "         /usr/bin/python3 \"\$HOME/GreekTranslate/greek_translate.py\""
+    echo "       Show Content  (called Show Result on older macOS)"
+    echo "     Then in its (i) panel choose \"Add Keyboard Shortcut\" and press"
+    echo "     Ctrl-Option-T. Avoid Cmd-T; apps already use it."
 fi
 echo "  3. Press the hotkey once. macOS asks for Screen Recording permission;"
 echo "     grant it in System Settings > Privacy & Security, then try again."
